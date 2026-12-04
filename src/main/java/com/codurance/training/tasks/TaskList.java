@@ -1,22 +1,23 @@
 package com.codurance.training.tasks;
 
+import com.codurance.training.tasks.domain.ProjectName;
+import com.codurance.training.tasks.domain.TaskBook;
+import com.codurance.training.tasks.domain.TaskDescription;
+import com.codurance.training.tasks.domain.TaskId;
+import com.codurance.training.tasks.infrastructure.ConsolePresenter;
+
 import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InputStreamReader;
 import java.io.PrintWriter;
-import java.util.ArrayList;
-import java.util.LinkedHashMap;
-import java.util.List;
-import java.util.Map;
 
 public final class TaskList {
     private static final String QUIT = "quit";
 
-    private final Map<String, List<Task>> tasks = new LinkedHashMap<>();
     private final BufferedReader in;
     private final PrintWriter out;
-
-    private long lastId = 0;
+    private final ConsolePresenter presenter;
+    private final TaskBook taskBook;
 
     public static void main(String[] args) throws Exception {
         new TaskList().run();
@@ -25,6 +26,8 @@ public final class TaskList {
     public TaskList() {
         this.in = new BufferedReader(new InputStreamReader(System.in));
         this.out = new PrintWriter(System.out);
+        this.presenter = new ConsolePresenter(out);
+        this.taskBook = new TaskBook(presenter);
     }
 
     public void run() {
@@ -49,33 +52,23 @@ public final class TaskList {
         String command = commandRest[0];
         switch (command) {
             case "show":
-                show();
+                taskBook.showAll(presenter);
                 break;
             case "add":
                 add(commandRest[1]);
                 break;
             case "check":
-                check(commandRest[1]);
+                taskBook.check(TaskId.from(commandRest[1]));
                 break;
             case "uncheck":
-                uncheck(commandRest[1]);
+                taskBook.uncheck(TaskId.from(commandRest[1]));
                 break;
             case "help":
-                help();
+                presenter.showHelp();
                 break;
             default:
-                error(command);
+                presenter.showUnknownCommand(command);
                 break;
-        }
-    }
-
-    private void show() {
-        for (Map.Entry<String, List<Task>> project : tasks.entrySet()) {
-            out.println(project.getKey());
-            for (Task task : project.getValue()) {
-                out.printf("    [%c] %d: %s%n", (task.isDone() ? 'x' : ' '), task.getId(), task.getDescription());
-            }
-            out.println();
         }
     }
 
@@ -83,65 +76,13 @@ public final class TaskList {
         String[] subcommandRest = commandLine.split(" ", 2);
         String subcommand = subcommandRest[0];
         if (subcommand.equals("project")) {
-            addProject(subcommandRest[1]);
+            taskBook.addProject(ProjectName.from(subcommandRest[1]));
         } else if (subcommand.equals("task")) {
             String[] projectTask = subcommandRest[1].split(" ", 2);
-            addTask(projectTask[0], projectTask[1]);
+            taskBook.addTask(
+                    ProjectName.from(projectTask[0]),
+                    TaskDescription.from(projectTask[1])
+            );
         }
-    }
-
-    private void addProject(String name) {
-        tasks.put(name, new ArrayList<Task>());
-    }
-
-    private void addTask(String project, String description) {
-        List<Task> projectTasks = tasks.get(project);
-        if (projectTasks == null) {
-            out.printf("Could not find a project with the name \"%s\".", project);
-            out.println();
-            return;
-        }
-        projectTasks.add(new Task(nextId(), description, false));
-    }
-
-    private void check(String idString) {
-        setDone(idString, true);
-    }
-
-    private void uncheck(String idString) {
-        setDone(idString, false);
-    }
-
-    private void setDone(String idString, boolean done) {
-        int id = Integer.parseInt(idString);
-        for (Map.Entry<String, List<Task>> project : tasks.entrySet()) {
-            for (Task task : project.getValue()) {
-                if (task.getId() == id) {
-                    task.setDone(done);
-                    return;
-                }
-            }
-        }
-        out.printf("Could not find a task with an ID of %d.", id);
-        out.println();
-    }
-
-    private void help() {
-        out.println("Commands:");
-        out.println("  show");
-        out.println("  add project <project name>");
-        out.println("  add task <project name> <task description>");
-        out.println("  check <task ID>");
-        out.println("  uncheck <task ID>");
-        out.println();
-    }
-
-    private void error(String command) {
-        out.printf("I don't know what the command \"%s\" is.", command);
-        out.println();
-    }
-
-    private long nextId() {
-        return ++lastId;
     }
 }

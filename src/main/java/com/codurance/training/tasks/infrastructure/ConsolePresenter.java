@@ -1,0 +1,70 @@
+package com.codurance.training.tasks.infrastructure;
+
+import com.codurance.training.tasks.domain.Project;
+import com.codurance.training.tasks.domain.ProjectName;
+import com.codurance.training.tasks.domain.TaskBook;
+import com.codurance.training.tasks.domain.TaskDescription;
+import com.codurance.training.tasks.domain.TaskId;
+
+import java.io.PrintWriter;
+import java.util.Objects;
+import java.util.concurrent.atomic.AtomicReference;
+
+public final class ConsolePresenter implements Project.ProjectRenderer, TaskBook.TaskFeedback {
+    private final PrintWriter out;
+
+    public ConsolePresenter(PrintWriter out) {
+        this.out = Objects.requireNonNull(out);
+    }
+
+    @Override
+    public void renderProjectHeader(ProjectName name) {
+        name.writeTo(out::println);
+    }
+
+    @Override
+    public void renderTask(TaskId id, TaskDescription description, boolean done) {
+        AtomicReference<String> rawId = new AtomicReference<>();
+        AtomicReference<String> rawDescription = new AtomicReference<>();
+        id.writeTo(rawId::set);
+        description.writeTo(rawDescription::set);
+
+        out.printf("    [%c] %s: %s%n", (done ? 'x' : ' '), rawId.get(), rawDescription.get());
+    }
+
+    @Override
+    public void renderProjectFooter() {
+        out.println();
+    }
+
+    @Override
+    public void projectNotFound(ProjectName projectName) {
+        AtomicReference<String> rawName = new AtomicReference<>();
+        projectName.writeTo(rawName::set);
+        out.printf("Could not find a project with the name \"%s\".", rawName.get());
+        out.println();
+    }
+
+    @Override
+    public void taskNotFound(TaskId taskId) {
+        AtomicReference<String> rawId = new AtomicReference<>();
+        taskId.writeTo(rawId::set);
+        out.printf("Could not find a task with an ID of %s.", rawId.get());
+        out.println();
+    }
+
+    public void showHelp() {
+        out.println("Commands:");
+        out.println("  show");
+        out.println("  add project <project name>");
+        out.println("  add task <project name> <task description>");
+        out.println("  check <task ID>");
+        out.println("  uncheck <task ID>");
+        out.println();
+    }
+
+    public void showUnknownCommand(String command) {
+        out.printf("I don't know what the command \"%s\" is.", command);
+        out.println();
+    }
+}

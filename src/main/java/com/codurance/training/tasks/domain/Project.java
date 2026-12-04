@@ -1,0 +1,58 @@
+package com.codurance.training.tasks.domain;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Objects;
+/*
+* Encapsula el nombre del proyecto y su lista interna de tareas, ocultando la estructura List<Task>.
+* */
+public final class Project {
+    private final ProjectName name;
+    private final List<Task> tasks = new ArrayList<>();
+
+    public Project(ProjectName name) {
+        this.name = Objects.requireNonNull(name);
+    }
+
+    public boolean hasName(ProjectName candidateName) {
+        return name.equals(candidateName);
+    }
+
+    public void addTask(Task task) {
+        tasks.add(Objects.requireNonNull(task));
+    }
+
+    public boolean markTaskAsDone(TaskId taskId) {
+        for (Task task : tasks) {
+            if (task.hasId(taskId)) {
+                task.markAsDone();
+                return true;
+            }
+        }
+        return false;
+    }
+
+    public boolean markTaskAsPending(TaskId taskId) {
+        for (Task task : tasks) {
+            if (task.hasId(taskId)) {
+                task.markAsPending();
+                return true;
+            }
+        }
+        return false;
+    }
+
+    public void renderTo(ProjectRenderer renderer) {
+        Objects.requireNonNull(renderer).renderProjectHeader(name);
+        for (Task task : tasks) {
+            task.renderTo(renderer::renderTask);
+        }
+        renderer.renderProjectFooter();
+    }
+
+    public interface ProjectRenderer {
+        void renderProjectHeader(ProjectName name);
+        void renderTask(TaskId id, TaskDescription description, boolean done);
+        void renderProjectFooter();
+    }
+}
