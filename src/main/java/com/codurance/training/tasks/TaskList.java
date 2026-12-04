@@ -1,5 +1,6 @@
 package com.codurance.training.tasks;
 
+import com.codurance.training.tasks.domain.Deadline;
 import com.codurance.training.tasks.domain.ProjectName;
 import com.codurance.training.tasks.domain.TaskBook;
 import com.codurance.training.tasks.domain.TaskDescription;
@@ -63,6 +64,9 @@ public final class TaskList {
             case "uncheck":
                 taskBook.uncheck(TaskId.from(commandRest[1]));
                 break;
+            case "deadline":
+                assignDeadline(commandRest[1]);
+                break;
             case "help":
                 presenter.showHelp();
                 break;
@@ -84,5 +88,12 @@ public final class TaskList {
                     TaskDescription.from(projectTask[1])
             );
         }
+    }
+
+    private void assignDeadline(String argsLine) {
+        String[] parts = argsLine.trim().split("\\s+", 2);
+        TaskId id = TaskId.from(parts[0]);
+        Deadline deadline = Deadline.fromIsoDate(parts[1]);
+        taskBook.assignDeadline(id, deadline);
     }
 }

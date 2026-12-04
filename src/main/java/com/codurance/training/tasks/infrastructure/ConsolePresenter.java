@@ -1,5 +1,6 @@
 package com.codurance.training.tasks.infrastructure;
 
+import com.codurance.training.tasks.domain.Deadline;
 import com.codurance.training.tasks.domain.Project;
 import com.codurance.training.tasks.domain.ProjectName;
 import com.codurance.training.tasks.domain.TaskBook;
@@ -23,13 +24,20 @@ public final class ConsolePresenter implements Project.ProjectRenderer, TaskBook
     }
 
     @Override
-    public void renderTask(TaskId id, TaskDescription description, boolean done) {
+    public void renderTask(TaskId id, TaskDescription description, boolean done, Deadline deadline) {
         AtomicReference<String> rawId = new AtomicReference<>();
         AtomicReference<String> rawDescription = new AtomicReference<>();
         id.writeTo(rawId::set);
         description.writeTo(rawDescription::set);
 
-        out.printf("    [%c] %s: %s%n", (done ? 'x' : ' '), rawId.get(), rawDescription.get());
+        if (deadline == null) {
+            out.printf("    [%c] %s: %s%n", (done ? 'x' : ' '), rawId.get(), rawDescription.get());
+        } else {
+            AtomicReference<String> rawDeadline = new AtomicReference<>();
+            deadline.writeTo(rawDeadline::set);
+            out.printf("    [%c] %s: %s (deadline: %s)%n",
+                    (done ? 'x' : ' '), rawId.get(), rawDescription.get(), rawDeadline.get());
+        }
     }
 
     @Override
@@ -60,6 +68,7 @@ public final class ConsolePresenter implements Project.ProjectRenderer, TaskBook
         out.println("  add task <project name> <task description>");
         out.println("  check <task ID>");
         out.println("  uncheck <task ID>");
+        out.println("  deadline <task ID> <date>");
         out.println();
     }
 

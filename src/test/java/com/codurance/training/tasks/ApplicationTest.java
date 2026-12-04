@@ -181,4 +181,23 @@ public final class ApplicationTest {
         assertThat(read, is(2));
         assertThat(new String(buffer), is("> "));
     }
+    @Test
+    public void assigns_deadline_to_task_and_shows_it() throws IOException {
+        assertPrompt();
+
+        sendCommand("add project work");
+        assertPrompt();
+
+        sendCommand("add task work Ship release");
+        assertPrompt();
+
+        sendCommand("deadline 1 2026-12-10");
+        assertPrompt();
+
+        sendCommand("show");
+        assertThat(outReader.readLine(), is("work"));
+        assertThat(outReader.readLine(), is("    [ ] 1: Ship release (deadline: 2026-12-10)"));
+        assertThat(outReader.readLine(), is(""));
+        assertPrompt();
+    }
 }

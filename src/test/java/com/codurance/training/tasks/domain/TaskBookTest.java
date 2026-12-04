@@ -28,12 +28,18 @@ public final class TaskBookTest {
             }
 
             @Override
-            public void renderTask(TaskId id, TaskDescription description, boolean done) {
+            public void renderTask(TaskId id, TaskDescription description, boolean done, Deadline deadline) {
                 AtomicReference<String> rawId = new AtomicReference<>();
                 AtomicReference<String> rawDesc = new AtomicReference<>();
                 id.writeTo(rawId::set);
                 description.writeTo(rawDesc::set);
-                renderedLines.add((done ? "[x] " : "[ ] ") + rawId.get() + ": " + rawDesc.get());
+                String line = (done ? "[x] " : "[ ] ") + rawId.get() + ": " + rawDesc.get();
+                if (deadline != null) {
+                    AtomicReference<String> rawDeadline = new AtomicReference<>();
+                    deadline.writeTo(rawDeadline::set);
+                    line = line + " (deadline: " + rawDeadline.get() + ")";
+                }
+                renderedLines.add(line);
             }
 
             @Override
