@@ -6,6 +6,7 @@ public final class Task {
     private final TaskId id;
     private final TaskDescription description;
     private boolean done;
+    private Deadline deadline;
 
     public Task(TaskId id, TaskDescription description) {
         this.id = Objects.requireNonNull(id);
@@ -21,16 +22,20 @@ public final class Task {
         this.done = false;
     }
 
+    public void assignDeadline(Deadline deadline) {
+        this.deadline = Objects.requireNonNull(deadline);
+    }
+
     public boolean hasId(TaskId candidateId) {
         return id.equals(candidateId);
     }
 
     public void renderTo(TaskRenderer renderer) {
-        Objects.requireNonNull(renderer).render(id, description, done);
+        Objects.requireNonNull(renderer).render(id, description, done, deadline);
     }
 
     @FunctionalInterface
     public interface TaskRenderer {
-        void render(TaskId id, TaskDescription description, boolean done);
+        void render(TaskId id, TaskDescription description, boolean done, Deadline deadline);
     }
 }

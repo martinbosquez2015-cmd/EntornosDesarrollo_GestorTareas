@@ -3,9 +3,10 @@ package com.codurance.training.tasks.domain;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
+
 /*
-* Encapsula el nombre del proyecto y su lista interna de tareas, ocultando la estructura List<Task>.
-* */
+ * Encapsula el nombre del proyecto y su lista interna de tareas, ocultando la estructura List<Task>.
+ * */
 public final class Project {
     private final ProjectName name;
     private final List<Task> tasks = new ArrayList<>();
@@ -42,6 +43,16 @@ public final class Project {
         return false;
     }
 
+    public boolean assignDeadline(TaskId taskId, Deadline deadline) {
+        for (Task task : tasks) {
+            if (task.hasId(taskId)) {
+                task.assignDeadline(deadline);
+                return true;
+            }
+        }
+        return false;
+    }
+
     public void renderTo(ProjectRenderer renderer) {
         Objects.requireNonNull(renderer).renderProjectHeader(name);
         for (Task task : tasks) {
@@ -52,7 +63,8 @@ public final class Project {
 
     public interface ProjectRenderer {
         void renderProjectHeader(ProjectName name);
-        void renderTask(TaskId id, TaskDescription description, boolean done);
+        void renderTask(TaskId id, TaskDescription description, boolean done, Deadline deadline);
         void renderProjectFooter();
     }
 }
+

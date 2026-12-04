@@ -50,6 +50,17 @@ public final class TaskBook {
         feedback.taskNotFound(taskId);
     }
 
+    public void assignDeadline(TaskId taskId, Deadline deadline) {
+        Objects.requireNonNull(taskId);
+        Objects.requireNonNull(deadline);
+        for (Project project : projects) {
+            if (project.assignDeadline(taskId, deadline)) {
+                return;
+            }
+        }
+        feedback.taskNotFound(taskId);
+    }
+
     public void showAll(Project.ProjectRenderer renderer) {
         Objects.requireNonNull(renderer);
         for (Project project : projects) {
