@@ -8,10 +8,16 @@ import java.util.Objects;
 public final class TaskBook {
     private final List<Project> projects = new ArrayList<>();
     private final TaskFeedback feedback;
+    private final TodayProvider todayProvider;
     private long lastSequentialId = 0;
 
     public TaskBook(TaskFeedback feedback) {
+        this(feedback, TodayProvider.systemDefault());
+    }
+
+    public TaskBook(TaskFeedback feedback, TodayProvider todayProvider) {
         this.feedback = Objects.requireNonNull(feedback);
+        this.todayProvider = Objects.requireNonNull(todayProvider);
     }
 
     public void addProject(ProjectName projectName) {
@@ -37,17 +43,9 @@ public final class TaskBook {
             feedback.duplicateTaskId(taskId);
             return;
         }
-        project.addTask(new Task(taskId, description));
+        project.addTask(new Task(taskId, description, CreationDate.of(todayProvider.today())));
     }
 
-    private boolean containsTaskId(TaskId candidateId) {
-        for (Project project : projects) {
-            if (project.hasTask(candidateId)) {
-                return true;
-            }
-        }
-        return false;
-    }
     public void check(TaskId taskId) {
         Objects.requireNonNull(taskId);
         for (Project project : projects) {
@@ -79,11 +77,47 @@ public final class TaskBook {
         feedback.taskNotFound(taskId);
     }
 
+    public void delete(TaskId taskId) {
+        Objects.requireNonNull(taskId);
+        for (Project project : projects) {
+            if (project.deleteTask(taskId)) {
+                return;
+            }
+        }
+        feedback.taskNotFound(taskId);
+    }
+
     public void showAll(Project.ProjectRenderer renderer) {
         Objects.requireNonNull(renderer);
         for (Project project : projects) {
             project.renderTo(renderer);
         }
+    }
+
+    public void showToday(TodayProvider todayProvider, Project.TodayTaskRenderer renderer) {
+        Objects.requireNonNull(todayProvider);
+        Objects.requireNonNull(renderer);
+        LocalDate currentDate = todayProvider.today();
+        for (Project project : projects) {
+            project.renderTodayTasks(currentDate, renderer);
+        }
+    }
+
+    public void view(
+            TaskViewStrategy strategy,
+            Project.ProjectRenderer projectRenderer,
+            TaskViewStrategy.ViewRenderer viewRenderer
+    ) {
+        Objects.requireNonNull(strategy).render(projects, projectRenderer, viewRenderer);
+    }
+
+    private boolean containsTaskId(TaskId candidateId) {
+        for (Project project : projects) {
+            if (project.hasTask(candidateId)) {
+                return true;
+            }
+        }
+        return false;
     }
 
     private Project findProjectByName(ProjectName candidate) {
@@ -97,15 +131,6 @@ public final class TaskBook {
 
     private TaskId nextId() {
         return TaskId.sequential(++lastSequentialId);
-    }
-
-    public void showToday(TodayProvider todayProvider, Project.TodayTaskRenderer renderer) {
-        Objects.requireNonNull(todayProvider);
-        Objects.requireNonNull(renderer);
-        LocalDate currentDate = todayProvider.today();
-        for (Project project : projects) {
-            project.renderTodayTasks(currentDate, renderer);
-        }
     }
 
     public interface TaskFeedback {

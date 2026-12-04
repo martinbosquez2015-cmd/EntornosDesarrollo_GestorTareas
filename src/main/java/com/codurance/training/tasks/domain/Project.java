@@ -80,7 +80,29 @@ public final class Project {
         }
         return false;
     }
+    public boolean deleteTask(TaskId taskId) {
+        return tasks.removeIf(task -> task.hasId(taskId));
+    }
 
+    public void renderDetailedTasks(DetailedProjectTaskRenderer renderer) {
+        Objects.requireNonNull(renderer);
+        for (Task task : tasks) {
+            task.renderWithDatesTo((id, description, done, createdAt, deadline) ->
+                    renderer.renderDetailedTask(name, id, description, done, createdAt, deadline));
+        }
+    }
+
+    @FunctionalInterface
+    public interface DetailedProjectTaskRenderer {
+        void renderDetailedTask(
+                ProjectName projectName,
+                TaskId id,
+                TaskDescription description,
+                boolean done,
+                CreationDate createdAt,
+                Deadline deadline
+        );
+    }
     @FunctionalInterface
     public interface TodayTaskRenderer {
         void renderTodayTask(ProjectName projectName, TaskId id, TaskDescription description, Deadline deadline);

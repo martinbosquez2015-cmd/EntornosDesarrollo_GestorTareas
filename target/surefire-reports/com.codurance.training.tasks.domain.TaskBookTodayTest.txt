@@ -1,0 +1,4 @@
+-------------------------------------------------------------------------------
+Test set: com.codurance.training.tasks.domain.TaskBookTodayTest
+-------------------------------------------------------------------------------
+Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.025 s -- in com.codurance.training.tasks.domain.TaskBookTodayTest

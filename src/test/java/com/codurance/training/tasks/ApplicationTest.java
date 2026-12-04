@@ -164,9 +164,15 @@ public final class ApplicationTest {
         assertThat(outReader.readLine(), is("Commands:"));
         assertThat(outReader.readLine(), is("  show"));
         assertThat(outReader.readLine(), is("  add project <project name>"));
-        assertThat(outReader.readLine(), is("  add task <project name> <task description>"));
+        assertThat(outReader.readLine(), is("  add task <project name> [id:<task ID>] <task description>"));
         assertThat(outReader.readLine(), is("  check <task ID>"));
         assertThat(outReader.readLine(), is("  uncheck <task ID>"));
+        assertThat(outReader.readLine(), is("  deadline <task ID> <date>"));
+        assertThat(outReader.readLine(), is("  today"));
+        assertThat(outReader.readLine(), is("  delete <task ID>"));
+        assertThat(outReader.readLine(), is("  view by project"));
+        assertThat(outReader.readLine(), is("  view by date"));
+        assertThat(outReader.readLine(), is("  view by deadline"));
         assertThat(outReader.readLine(), is(""));
         assertPrompt();
     }
