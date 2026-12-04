@@ -40,11 +40,14 @@ public final class TaskBookTest {
                     line = line + " (deadline: " + rawDeadline.get() + ")";
                 }
                 renderedLines.add(line);
+
+
             }
 
             @Override
             public void renderProjectFooter() {
             }
+
         });
 
         assertThat(renderedLines, contains("training", "[x] 1: SOLID"));
@@ -62,6 +65,9 @@ public final class TaskBookTest {
             @Override
             public void taskNotFound(TaskId taskId) {
             }
+            @Override
+            public void duplicateTaskId(TaskId taskId) {
+            }
         });
 
         book.addTask(ProjectName.from("ghost"), TaskDescription.from("Task"));
@@ -76,6 +82,9 @@ public final class TaskBookTest {
 
         @Override
         public void taskNotFound(TaskId taskId) {
+        }
+        @Override
+        public void duplicateTaskId(TaskId taskId) {
         }
     }
 }

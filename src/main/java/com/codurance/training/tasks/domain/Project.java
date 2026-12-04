@@ -72,6 +72,14 @@ public final class Project {
             }
         }
     }
+    public boolean hasTask(TaskId candidateId) {
+        for (Task task : tasks) {
+            if (task.hasId(candidateId)) {
+                return true;
+            }
+        }
+        return false;
+    }
 
     @FunctionalInterface
     public interface TodayTaskRenderer {

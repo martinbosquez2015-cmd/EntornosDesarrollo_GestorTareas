@@ -25,7 +25,12 @@ public final class TaskBookTodayTest {
             @Override
             public void taskNotFound(TaskId taskId) {
             }
+
+            @Override
+            public void duplicateTaskId(TaskId taskId) {
+            }
         });
+
 
         book.addProject(ProjectName.from("work"));
         book.addTask(ProjectName.from("work"), TaskDescription.from("Due today pending"));

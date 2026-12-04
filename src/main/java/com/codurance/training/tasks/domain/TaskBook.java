@@ -20,7 +20,12 @@ public final class TaskBook {
     }
 
     public void addTask(ProjectName projectName, TaskDescription description) {
+        addTask(projectName, nextId(), description);
+    }
+
+    public void addTask(ProjectName projectName, TaskId taskId, TaskDescription description) {
         Objects.requireNonNull(projectName);
+        Objects.requireNonNull(taskId);
         Objects.requireNonNull(description);
 
         Project project = findProjectByName(projectName);
@@ -28,9 +33,21 @@ public final class TaskBook {
             feedback.projectNotFound(projectName);
             return;
         }
-        project.addTask(new Task(nextId(), description));
+        if (containsTaskId(taskId)) {
+            feedback.duplicateTaskId(taskId);
+            return;
+        }
+        project.addTask(new Task(taskId, description));
     }
 
+    private boolean containsTaskId(TaskId candidateId) {
+        for (Project project : projects) {
+            if (project.hasTask(candidateId)) {
+                return true;
+            }
+        }
+        return false;
+    }
     public void check(TaskId taskId) {
         Objects.requireNonNull(taskId);
         for (Project project : projects) {
@@ -94,5 +111,6 @@ public final class TaskBook {
     public interface TaskFeedback {
         void projectNotFound(ProjectName projectName);
         void taskNotFound(TaskId taskId);
+        void duplicateTaskId(TaskId taskId);
     }
 }

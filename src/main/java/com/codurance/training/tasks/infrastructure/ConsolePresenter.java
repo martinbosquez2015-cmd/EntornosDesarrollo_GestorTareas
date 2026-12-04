@@ -73,6 +73,19 @@ public final class ConsolePresenter implements Project.ProjectRenderer, TaskBook
         out.printf("[%s] %s: %s%n", rawProject.get(), rawId.get(), rawDescription.get());
     }
 
+    @Override
+    public void duplicateTaskId(TaskId taskId) {
+        AtomicReference<String> rawId = new AtomicReference<>();
+        taskId.writeTo(rawId::set);
+        out.printf("A task with ID %s already exists.", rawId.get());
+        out.println();
+    }
+
+    public void showInvalidTaskId(String rawId) {
+        out.printf("Invalid task ID \"%s\": must be alphanumeric with no spaces or special characters.", rawId);
+        out.println();
+    }
+
     public void showHelp() {
         out.println("Commands:");
         out.println("  show");

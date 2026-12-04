@@ -38,6 +38,14 @@ public final class TaskList {
         this.taskBook = new TaskBook(presenter);
         this.todayProvider = Objects.requireNonNull(todayProvider);
     }
+    private TaskId parseTaskId(String rawId) {
+        try {
+            return TaskId.from(rawId);
+        } catch (IllegalArgumentException ex) {
+            presenter.showInvalidTaskId(rawId);
+            return null;
+        }
+    }
 
     public void run() {
         while (true) {
@@ -94,11 +102,20 @@ public final class TaskList {
         if (subcommand.equals("project")) {
             taskBook.addProject(ProjectName.from(subcommandRest[1]));
         } else if (subcommand.equals("task")) {
-            String[] projectTask = subcommandRest[1].split(" ", 2);
-            taskBook.addTask(
-                    ProjectName.from(projectTask[0]),
-                    TaskDescription.from(projectTask[1])
-            );
+            String[] projectAndRest = subcommandRest[1].split(" ", 2);
+            ProjectName projectName = ProjectName.from(projectAndRest[0]);
+            String remainder = projectAndRest[1].trim();
+            String[] maybeIdAndDesc = remainder.split("\\s+", 2);
+
+            if (maybeIdAndDesc.length == 2 && maybeIdAndDesc[0].matches("[A-Za-z0-9]+")) {
+                taskBook.addTask(
+                        projectName,
+                        TaskId.from(maybeIdAndDesc[0]),
+                        TaskDescription.from(maybeIdAndDesc[1])
+                );
+            } else {
+                taskBook.addTask(projectName, TaskDescription.from(remainder));
+            }
         }
     }
 
