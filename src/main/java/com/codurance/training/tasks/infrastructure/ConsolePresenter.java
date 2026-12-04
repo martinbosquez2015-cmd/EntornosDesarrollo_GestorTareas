@@ -11,7 +11,7 @@ import java.io.PrintWriter;
 import java.util.Objects;
 import java.util.concurrent.atomic.AtomicReference;
 
-public final class ConsolePresenter implements Project.ProjectRenderer, TaskBook.TaskFeedback {
+public final class ConsolePresenter implements Project.ProjectRenderer, TaskBook.TaskFeedback, Project.TodayTaskRenderer{
     private final PrintWriter out;
 
     public ConsolePresenter(PrintWriter out) {
@@ -61,6 +61,18 @@ public final class ConsolePresenter implements Project.ProjectRenderer, TaskBook
         out.println();
     }
 
+    @Override
+    public void renderTodayTask(ProjectName projectName, TaskId id, TaskDescription description, Deadline deadline) {
+        AtomicReference<String> rawProject = new AtomicReference<>();
+        AtomicReference<String> rawId = new AtomicReference<>();
+        AtomicReference<String> rawDescription = new AtomicReference<>();
+        projectName.writeTo(rawProject::set);
+        id.writeTo(rawId::set);
+        description.writeTo(rawDescription::set);
+
+        out.printf("[%s] %s: %s%n", rawProject.get(), rawId.get(), rawDescription.get());
+    }
+
     public void showHelp() {
         out.println("Commands:");
         out.println("  show");
@@ -69,6 +81,7 @@ public final class ConsolePresenter implements Project.ProjectRenderer, TaskBook
         out.println("  check <task ID>");
         out.println("  uncheck <task ID>");
         out.println("  deadline <task ID> <date>");
+        out.println("  today");
         out.println();
     }
 
@@ -76,4 +89,5 @@ public final class ConsolePresenter implements Project.ProjectRenderer, TaskBook
         out.printf("I don't know what the command \"%s\" is.", command);
         out.println();
     }
+
 }

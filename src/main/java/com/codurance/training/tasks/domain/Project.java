@@ -1,5 +1,6 @@
 package com.codurance.training.tasks.domain;
 
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
@@ -59,6 +60,22 @@ public final class Project {
             task.renderTo(renderer::renderTask);
         }
         renderer.renderProjectFooter();
+    }
+
+    public void renderTodayTasks(LocalDate today, TodayTaskRenderer renderer) {
+        Objects.requireNonNull(today);
+        Objects.requireNonNull(renderer);
+        for (Task task : tasks) {
+            if (task.isPendingDueOn(today)) {
+                task.renderTo((id, description, done, deadline) ->
+                        renderer.renderTodayTask(name, id, description, deadline));
+            }
+        }
+    }
+
+    @FunctionalInterface
+    public interface TodayTaskRenderer {
+        void renderTodayTask(ProjectName projectName, TaskId id, TaskDescription description, Deadline deadline);
     }
 
     public interface ProjectRenderer {

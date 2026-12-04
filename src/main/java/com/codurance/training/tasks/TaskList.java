@@ -5,12 +5,14 @@ import com.codurance.training.tasks.domain.ProjectName;
 import com.codurance.training.tasks.domain.TaskBook;
 import com.codurance.training.tasks.domain.TaskDescription;
 import com.codurance.training.tasks.domain.TaskId;
+import com.codurance.training.tasks.domain.TodayProvider;
 import com.codurance.training.tasks.infrastructure.ConsolePresenter;
 
 import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InputStreamReader;
 import java.io.PrintWriter;
+import java.util.Objects;
 
 public final class TaskList {
     private static final String QUIT = "quit";
@@ -19,16 +21,22 @@ public final class TaskList {
     private final PrintWriter out;
     private final ConsolePresenter presenter;
     private final TaskBook taskBook;
+    private final TodayProvider todayProvider;
 
     public static void main(String[] args) throws Exception {
         new TaskList().run();
     }
 
     public TaskList() {
+        this(TodayProvider.systemDefault());
+    }
+
+    TaskList(TodayProvider todayProvider) {
         this.in = new BufferedReader(new InputStreamReader(System.in));
         this.out = new PrintWriter(System.out);
         this.presenter = new ConsolePresenter(out);
         this.taskBook = new TaskBook(presenter);
+        this.todayProvider = Objects.requireNonNull(todayProvider);
     }
 
     public void run() {
@@ -69,6 +77,10 @@ public final class TaskList {
                 break;
             case "help":
                 presenter.showHelp();
+                break;
+
+            case "today":
+                taskBook.showToday(todayProvider, presenter);
                 break;
             default:
                 presenter.showUnknownCommand(command);

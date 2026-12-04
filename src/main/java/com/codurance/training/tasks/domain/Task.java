@@ -1,5 +1,6 @@
 package com.codurance.training.tasks.domain;
 
+import java.time.LocalDate;
 import java.util.Objects;
 
 public final class Task {
@@ -28,6 +29,11 @@ public final class Task {
 
     public boolean hasId(TaskId candidateId) {
         return id.equals(candidateId);
+    }
+
+    public boolean isPendingDueOn(LocalDate targetDate) {
+        Objects.requireNonNull(targetDate);
+        return !done && deadline != null && deadline.isOn(targetDate);
     }
 
     public void renderTo(TaskRenderer renderer) {

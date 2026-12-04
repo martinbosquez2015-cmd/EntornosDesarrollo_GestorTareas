@@ -1,5 +1,6 @@
 package com.codurance.training.tasks.domain;
 
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
@@ -79,6 +80,15 @@ public final class TaskBook {
 
     private TaskId nextId() {
         return TaskId.sequential(++lastSequentialId);
+    }
+
+    public void showToday(TodayProvider todayProvider, Project.TodayTaskRenderer renderer) {
+        Objects.requireNonNull(todayProvider);
+        Objects.requireNonNull(renderer);
+        LocalDate currentDate = todayProvider.today();
+        for (Project project : projects) {
+            project.renderTodayTasks(currentDate, renderer);
+        }
     }
 
     public interface TaskFeedback {
